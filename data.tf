@@ -3,9 +3,6 @@ data "aws_caller_identity" "current" {}
 data "aws_ami" "this" {
   most_recent = true
   owners      = [try(var.account_ids_lookup[var.ami_owner], var.ami_owner)]
-  tags = {
-    is-production = true # based on environment
-  }
 
   filter {
     name   = "name"
