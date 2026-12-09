@@ -28,6 +28,6 @@ data "aws_iam_policy_document" "ec2_test_policy" {
     actions = [
       "ec2:*"
     ]
-    resources = ["*"] 
+    resources = ["*"]
   }
 }
