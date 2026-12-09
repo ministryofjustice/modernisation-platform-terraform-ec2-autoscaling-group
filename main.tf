@@ -40,7 +40,6 @@ resource "aws_launch_template" "this" {
   metadata_options {
     #checkov:skip=CKV_AWS_79:"We have to use version 1 in some cases"
     http_endpoint = coalesce(var.instance.metadata_endpoint_enabled, "enabled")
-    #tfsec:ignore:aws-ec2-enforce-http-token-imds tfsec:ignore:aws-ec2-enforce-launch-config-http-token-imds
     http_tokens = coalesce(var.instance.metadata_options_http_tokens, "required")
   }
 
@@ -352,7 +351,6 @@ data "aws_iam_policy_document" "ssm_params_and_secrets" {
         "ssm:GetParameter",
         length(aws_ssm_parameter.placeholder) != 0 ? ["ssm:PutParameter"] : []
       ])
-      #tfsec:ignore:aws-iam-no-policy-wildcards: acccess scoped to parameter path of EC2
       resources = ["arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.id}:parameter/${var.ssm_parameters_prefix}${var.name}/*"]
     }
   }
@@ -364,7 +362,6 @@ data "aws_iam_policy_document" "ssm_params_and_secrets" {
         "secretsmanager:GetSecretValue",
         length(aws_secretsmanager_secret.placeholder) != 0 ? ["secretsmanager:PutSecretValue"] : []
       ])
-      #tfsec:ignore:aws-iam-no-policy-wildcards: acccess scoped to parameter path of EC2
       resources = ["arn:aws:secretsmanager:${var.region}:${data.aws_caller_identity.current.id}:secret:/${var.secretsmanager_secrets_prefix}${var.name}/*"]
     }
   }
@@ -383,7 +380,6 @@ data "aws_iam_policy_document" "lifecycle_hooks" {
     sid     = "TriggerInstanceLifecycleHooks"
     effect  = "Allow"
     actions = ["autoscaling:CompleteLifecycleAction"]
-    #tfsec:ignore:aws-iam-no-policy-wildcards: this needs to be created before the autoscaling group, therefore the ASG ID needs to be wildcarded
     resources = [
       "arn:aws:autoscaling:${var.region}:${data.aws_caller_identity.current.id}:autoScalingGroup:*:autoScalingGroupName/${var.name}"
     ]
